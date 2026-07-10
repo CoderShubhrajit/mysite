@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Verifying you're human...</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 420px;
+      margin: 120px auto;
+      text-align: center;
+    }
+    #status { margin-top: 20px; color: #555; }
+    #error { margin-top: 15px; color: #c0392b; font-weight: bold; }
+  </style>
+  <!-- This one script tag is the entire anti-bot widget -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/cap-widget"></script>
+</head>
+<body>
+  <h2>Checking your browser before continuing...</h2>
+  <p>Please complete the check below.</p>
+
+  <!-- The visible checkbox-style widget -->
+  <cap-widget id="cap" data-cap-api-endpoint="/api/"></cap-widget>
+
+  <div id="status"></div>
+  <div id="error"></div>
+
+  <script>
+    const capWidget = document.getElementById("cap");
+    const statusBox = document.getElementById("status");
+    const errorBox = document.getElementById("error");
+
+    capWidget.addEventListener("solve", async (e) => {
+      const token = e.detail.token;
+      statusBox.textContent = "Verifying with server...";
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ "cap-token": token }),
+        });
+
+        if (res.ok) {
+          statusBox.textContent = "Verified! Redirecting...";
+          window.location.href = "/site";
+        } else {
+          errorBox.textContent = "Verification failed. Please try again.";
+          statusBox.textContent = "";
+        }
+      } catch (err) {
+        errorBox.textContent = "Network error during verification.";
+      }
+    });
+
+    capWidget.addEventListener("error", () => {
+      errorBox.textContent = "Challenge error — please refresh and try again.";
+    });
+  </script>
+</body>
+</html>
